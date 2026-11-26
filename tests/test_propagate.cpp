@@ -6,7 +6,7 @@
 
 const double mu = 398600.4418;
 
-// 1. Тест на прямую и обратную конвертацию
+// Тест на конвертацию
 TEST(KeplerTests, RoundTrip) {
     KeplerElements kep;
     kep.a = 7000.0;
@@ -25,7 +25,7 @@ TEST(KeplerTests, RoundTrip) {
     EXPECT_NEAR((v1 - v2).norm(), 0.0, 1e-9);
 }
 
-// 2. Тест на сохранение энергии
+// Тест на сохранение энергии
 TEST(ConservationTests, EnergyConservation) {
     Vector_3D r0(7000.0, 0.0, 0.0);
     Vector_3D v0(0.0, std::sqrt(mu / 7000.0), 2.0);
@@ -40,7 +40,7 @@ TEST(ConservationTests, EnergyConservation) {
     }
 }
 
-// 3. Тест на сохранение момента импульса
+// Тест на сохранение момента импульса
 TEST(ConservationTests, AngularMomentumConservation) {
     Vector_3D r0(7000.0, 0.0, 0.0);
     Vector_3D v0(0.0, std::sqrt(mu / 7000.0), 2.0);
