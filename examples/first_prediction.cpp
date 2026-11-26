@@ -6,12 +6,12 @@
 #include <OrbitPredict.hpp>
 
 int main() {
-    const double mu = 398600.4418;   // км^3/с^2
+    const double mu = 3.986004418e14;
 
     // Начальное состояние: круговая орбита радиуса r0_mag в плоскости Oxy
-    const double r0_mag = 7000.0;                       // км
-    const Vector_3D r0(r0_mag, 0.0, 0.0);               // км
-    const Vector_3D v0(0.0, std::sqrt(mu / r0_mag), 0.0); // км/с
+    const double r0_mag = 7.0e6;                       
+    const Vector_3D r0(r0_mag, 0.0, 0.0);              
+    const Vector_3D v0(0.0, std::sqrt(mu / r0_mag), 0.0); //
 
     // Период круговой орбиты: T = 2*pi*sqrt(a^3/mu), a = r0_mag
     const double T = 2.0 * std::numbers::pi

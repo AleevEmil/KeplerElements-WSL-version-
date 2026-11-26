@@ -4,15 +4,15 @@
 #include <RVToKep.hpp>
 
 int main() {
-    const double mu = 398600.4415;   // км^3/с^2
+    const double mu = 3.986004418e14;  
 
     KeplerElements kep0;
-    kep0.a    = 7000.0;   // км
+    kep0.a    = 7.0e6;   
     kep0.e    = 0.001;
-    kep0.i    = 0.9006;   // рад
-    kep0.RAAN = 1.2566;   // рад
-    kep0.w    = 0.3;      // рад
-    kep0.nu   = 0.7854;   // рад
+    kep0.i    = 0.9006;   
+    kep0.RAAN = 1.2566;   
+    kep0.w    = 0.3;     
+    kep0.nu   = 0.7854;   
 
     auto [r, v] = KeplerToRV(kep0, mu);
 
