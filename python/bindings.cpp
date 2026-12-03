@@ -6,6 +6,8 @@
 #include <RVToKep.hpp>
 #include <OrbitPredict.hpp>
 #include <KeplerSolver.hpp>
+#include <nanobind/stl/vector.h>
+#include <2-nd_zonal_harmonic.hpp>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -25,6 +27,15 @@ NB_MODULE(orbit_py, m) {
         .def_rw("RAAN", &KeplerElements::RAAN)
         .def_rw("w", &KeplerElements::w)
         .def_rw("nu", &KeplerElements::nu);
+
+    nb::class_<TrajectoryData>(m, "TrajectoryData")
+        .def_rw("time", &TrajectoryData::time)
+        .def_rw("positions", &TrajectoryData::positions)
+        .def_rw("velocities", &TrajectoryData::velocities)
+        .def_rw("elements", &TrajectoryData::elements);
+
+    m.def("integrate_j2", &integrateJ2, "r0"_a, "v0"_a, "dt"_a, "num_steps"_a, "mu"_a,
+          "Интегрирование с учетом J2");
 
     // Регистрируем Cartesian с конструктором
     nb::class_<Cartesian>(m, "Cartesian")

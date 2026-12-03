@@ -8,6 +8,8 @@ add_library(${PROJECT_NAME} STATIC
     KeplerSolver.hpp
     OrbitPredict.cpp
     OrbitPredict.hpp
+    2-nd_zonal_harmonic.hpp
+    2-nd_zonal_harmonic.cpp
 )
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
