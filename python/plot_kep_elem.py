@@ -6,7 +6,7 @@ mu = 3.986004418e14
 Re = 6378137.0
 
 a = 15.0e6       
-e = 0.5 
+e = 0.9
 
 kep0 = orbit_py.KeplerElements()
 kep0.a = a
