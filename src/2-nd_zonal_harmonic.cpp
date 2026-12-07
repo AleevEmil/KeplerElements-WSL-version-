@@ -7,9 +7,9 @@ const double RE = 6378137.0;
 
 Vector_3D computeJ2Acceleration(const Vector_3D& r, double mu) {
     double x = r(0), y = r(1), z = r(2);
-    double r2 = r.squaredNorm();
-    double r_norm = std::sqrt(r2);
-    double r3 = r2 * r_norm;
+    double r2 = r.squaredNorm();              // r^2 = x^2 + y^2 + z^2
+    double r_norm = std::sqrt(r2);      // |r|
+    double r3 = r2 * r_norm;        // r^3
     
     double z2_r2 = (z * z) / r2;
     double factor = 1.5 * J2 * (RE * RE) / r2;

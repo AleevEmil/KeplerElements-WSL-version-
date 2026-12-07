@@ -1,4 +1,4 @@
-#include <nanobind/nanobind.h>
+#include <nanobind/nanobind.h>         // Eigen::Vector3d <-> numpy.ndarray
 #include <nanobind/stl/tuple.h>
 #include <nanobind/eigen/dense.h>
 
@@ -17,7 +17,7 @@ struct Cartesian {
     Vector_3D v;
 };
 
-NB_MODULE(orbit_py, m) {
+NB_MODULE(orbit_py, m) {                                 // теперь можно будет пользоваться модулем orbit_py
     nb::class_<KeplerElements>(m, "KeplerElements")
         .def(nb::init<>()) 
         .def_rw("a", &KeplerElements::a)

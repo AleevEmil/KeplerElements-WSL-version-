@@ -1,60 +1,95 @@
 import numpy as np
-import pyvista as pv
+import matplotlib.pyplot as plt
 import orbit_py
 
-# 1. Константы и орбита
+# Задание констант и орбит
 mu = 3.986004418e14
 Re = 6378137.0
-r_mag = Re + 400e3
-v_mag = np.sqrt(mu / r_mag)
-r0 = np.array([r_mag, 0.0, 0.0])
-inc = np.radians(51.6)
-v0 = np.array([0.0, v_mag * np.cos(inc), v_mag * np.sin(inc)])
 
-T = 2 * np.pi * np.sqrt(r_mag**3 / mu)
-num_steps = int((20 * T) / 10.0) # 20 витков
+# Высота перигея и апогея над поверхностью Земли
+h_p = 400.0e3  # 400 км
+h_a = 2000.0e3 # 2000 км
 
-print("Расчет траектории (C++)...")
-traj = orbit_py.integrate_j2(r0, v0, 10.0, num_steps, mu)
-positions_km = np.array([[p[0]/1000.0, p[1]/1000.0, p[2]/1000.0] for p in traj.positions])
-Re_km = Re / 1000.0
+# Радиусы от центра Земли
+rp = Re + h_p
+ra = Re + h_a
 
-# 2. Настраиваем 3D-сцену
-# off_screen=True позволяет рендерить сцену без открытия окна
-plotter = pv.Plotter(off_screen=True) 
-plotter.set_background("#07101d")
+a = (rp + ra) / 2.0
+e = (ra - rp) / (ra + rp)
+                   
 
-earth = pv.Sphere(radius=Re_km, theta_resolution=72, phi_resolution=72)
-plotter.add_mesh(earth, color="#2b5b84", smooth_shading=True)
+kep0 = orbit_py.KeplerElements()
+kep0.a = a
+kep0.e = e
+kep0.i = np.radians(63.4)        
+kep0.RAAN = np.radians(45.0)     
+kep0.w = np.radians(270.0)       
+kep0.nu = np.radians(0.0)        
 
-# Траектория
-trajectory = pv.lines_from_points(positions_km)
-plotter.add_mesh(trajectory, color="#61e5e9", line_width=2, opacity=0.4)
+print(f"Заданая орбита: a = {a/1000:.0f} км, e = {e:.2f}")
 
-# Витки
-orbit_indices = [int(T/10.0), int(5*T/10.0), int(10*T/10.0)]
-colors = ["#ffd16b", "#ff6b6b", "#c8e56b"]
-labels = ["Виток 1", "Виток 5", "Виток 10"]
+# kep.elem -> (r, v)
+state0 = orbit_py.kep_to_rv(kep0, mu)
+r0 = state0.r
+v0 = state0.v
 
-for idx, color, label in zip(orbit_indices, colors, labels):
-    if idx >= len(positions_km): continue
-    end_idx = min(idx + int(T/10.0), len(positions_km))
-    segment = positions_km[idx:end_idx]
-    line = pv.lines_from_points(segment)
-    plotter.add_mesh(line, color=color, line_width=5)
-    
-    center = np.mean(segment, axis=0)
-    normal = np.cross(segment[0] - center, segment[1] - center)
-    normal /= np.linalg.norm(normal)
-    disk = pv.Disc(center=center, normal=normal, inner=0, outer=r_mag/1000.0 * 1.2)
-    plotter.add_mesh(disk, color=color, opacity=0.1)
+T = 2 * np.pi * np.sqrt(a**3 / mu)  
+print(f"Период орбиты: {T/3600:.2f} часов")
 
-plotter.camera_position = [(30000, 30000, 20000), (0, 0, 0), (0, 0, 1)]
+# Интегрируем на 50 витков (шаг 10 секунд)
+dt = 10.0
+num_orbits = 50
+num_steps = int((num_orbits * T) / dt)
 
-# 3. Сохраняем в HTML
-print("Экспорт в HTML...")
-try:
-    plotter.export_html('orbit_3d.html')
-    print("Готово! Файл orbit_3d.html создан. Откройте его в браузере Windows.")
-except Exception as e:
-    print(f"Ошибка экспорта HTML: {e}")
+
+traj = orbit_py.integrate_j2(r0, v0, dt, num_steps, mu)
+
+
+# Извлекаем данные для графиков 
+time_hours = np.array(traj.time) / 3600.0                             # из каждого kep достаём нужное поле
+a_vals = np.array([kep.a for kep in traj.elements]) / 1000.0 # в км
+e_vals = np.array([kep.e for kep in traj.elements]) 
+i_vals = np.degrees([kep.i for kep in traj.elements])
+RAAN_vals = np.degrees([kep.RAAN for kep in traj.elements])
+w_vals = np.degrees([kep.w for kep in traj.elements])
+nu_vals = np.degrees([kep.nu for kep in traj.elements])
+
+# Строим графики 
+fig, axs = plt.subplots(3, 2, figsize=(15, 12))
+fig.suptitle(f'Изменение кеплеровых элементов орбиты под действием 2-ой зональной гармоники ({num_orbits} витков)', fontsize=16)
+
+# a
+axs[0, 0].plot(time_hours, a_vals, 'b-', linewidth=1)
+axs[0, 0].set_ylabel('a, км')
+axs[0, 0].grid(True)
+
+# e
+axs[0, 1].plot(time_hours, e_vals, 'r-', linewidth=1)
+axs[0, 1].set_ylabel('e')
+axs[0, 1].grid(True)
+
+# i
+axs[1, 0].plot(time_hours, i_vals, 'g-', linewidth=1)
+axs[1, 0].set_ylabel('i, град')
+axs[1, 0].grid(True)
+
+# RAAN
+axs[1, 1].plot(time_hours, RAAN_vals, 'm-', linewidth=1.5)
+axs[1, 1].set_ylabel('RAAN, град')
+axs[1, 1].grid(True)
+
+# w
+axs[2, 0].plot(time_hours, w_vals, 'c-', linewidth=1)
+axs[2, 0].set_ylabel('w, град')
+axs[2, 0].set_xlabel('Время, часы')
+axs[2, 0].grid(True)
+
+# nu
+axs[2, 1].plot(time_hours, nu_vals, 'k-', linewidth=0.5)
+axs[2, 1].set_ylabel('nu, град')
+axs[2, 1].set_xlabel('Время, часы')
+axs[2, 1].grid(True)
+
+plt.tight_layout()
+print("Сохранение графиков в файл orbit_plots.png")
+plt.savefig('orbit_plots.png', dpi=300, bbox_inches='tight')
