@@ -135,7 +135,7 @@ class OrbitViewer(QMainWindow):
 
         # Вычисляем a и e из высот
         a = self.Re + (hp + ha) / 2.0
-        e = (ha - hp) / (ha + hp + 2 * self.Re) # Формула для эксцентриситета через радиусы
+        e = (ra - rp) / (ra + rp)
         
         # Начальное состояние
         kep = orbit_py.KeplerElements()
