@@ -1,27 +1,60 @@
 import numpy as np
+import pyvista as pv
 import orbit_py
 
-mu = 398600.4418  # км^3/с^2
+# 1. Константы и орбита
+mu = 3.986004418e14
+Re = 6378137.0
+r_mag = Re + 400e3
+v_mag = np.sqrt(mu / r_mag)
+r0 = np.array([r_mag, 0.0, 0.0])
+inc = np.radians(51.6)
+v0 = np.array([0.0, v_mag * np.cos(inc), v_mag * np.sin(inc)])
 
-r0 = np.array([7000.0, 0.0, 0.0])
-v0 = np.array([0.0, np.sqrt(mu / 7000.0), 0.0])             #первая космическая)) 
-T = 2.0 * np.pi * np.sqrt(7000.0**3 / mu)
+T = 2 * np.pi * np.sqrt(r_mag**3 / mu)
+num_steps = int((20 * T) / 10.0) # 20 витков
 
-r1, v1 = orbit_py.predict_orbit(r0, v0, T, mu)
+print("Расчет траектории (C++)...")
+traj = orbit_py.integrate_j2(r0, v0, 10.0, num_steps, mu)
+positions_km = np.array([[p[0]/1000.0, p[1]/1000.0, p[2]/1000.0] for p in traj.positions])
+Re_km = Re / 1000.0
 
-print("--- Прогноз на полный период ---")
-print(f"r0: {r0}")
-print(f"r1: {r1}")
-print(f"Ошибка по положению: {np.linalg.norm(r1 - r0):.2e}")
+# 2. Настраиваем 3D-сцену
+# off_screen=True позволяет рендерить сцену без открытия окна
+plotter = pv.Plotter(off_screen=True) 
+plotter.set_background("#07101d")
 
-kep = orbit_py.rv_to_kep(r1, v1, mu)
-print("\n--- Элементы Кеплера ---")
-print(f"a:    {kep.a:.3f} км")
-print(f"e:    {kep.e:.4e}")
-print(f"i:    {np.degrees(kep.i):.3f} град")
-print(f"RAAN: {np.degrees(kep.RAAN):.3f} град")
-print(f"w:    {np.degrees(kep.w):.3f} град")
-print(f"nu:   {np.degrees(kep.nu):.3f} град")
+earth = pv.Sphere(radius=Re_km, theta_resolution=72, phi_resolution=72)
+plotter.add_mesh(earth, color="#2b5b84", smooth_shading=True)
 
-r2, v2 = orbit_py.kep_to_rv(kep, mu)
-print(f"\nОшибка после round-trip: {np.linalg.norm(r2 - r1):.2e}")
+# Траектория
+trajectory = pv.lines_from_points(positions_km)
+plotter.add_mesh(trajectory, color="#61e5e9", line_width=2, opacity=0.4)
+
+# Витки
+orbit_indices = [int(T/10.0), int(5*T/10.0), int(10*T/10.0)]
+colors = ["#ffd16b", "#ff6b6b", "#c8e56b"]
+labels = ["Виток 1", "Виток 5", "Виток 10"]
+
+for idx, color, label in zip(orbit_indices, colors, labels):
+    if idx >= len(positions_km): continue
+    end_idx = min(idx + int(T/10.0), len(positions_km))
+    segment = positions_km[idx:end_idx]
+    line = pv.lines_from_points(segment)
+    plotter.add_mesh(line, color=color, line_width=5)
+    
+    center = np.mean(segment, axis=0)
+    normal = np.cross(segment[0] - center, segment[1] - center)
+    normal /= np.linalg.norm(normal)
+    disk = pv.Disc(center=center, normal=normal, inner=0, outer=r_mag/1000.0 * 1.2)
+    plotter.add_mesh(disk, color=color, opacity=0.1)
+
+plotter.camera_position = [(30000, 30000, 20000), (0, 0, 0), (0, 0, 1)]
+
+# 3. Сохраняем в HTML
+print("Экспорт в HTML...")
+try:
+    plotter.export_html('orbit_3d.html')
+    print("Готово! Файл orbit_3d.html создан. Откройте его в браузере Windows.")
+except Exception as e:
+    print(f"Ошибка экспорта HTML: {e}")

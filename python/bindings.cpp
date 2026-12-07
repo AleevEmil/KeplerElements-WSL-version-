@@ -12,7 +12,6 @@
 namespace nb = nanobind;
 using namespace nb::literals;
 
-// Локальная структура для Python-интерфейса
 struct Cartesian {
     Vector_3D r;
     Vector_3D v;
