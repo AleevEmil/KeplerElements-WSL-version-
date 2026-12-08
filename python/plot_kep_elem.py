@@ -21,7 +21,7 @@ e = (ra - rp) / (ra + rp)
 kep0 = orbit_py.KeplerElements()
 kep0.a = a
 kep0.e = e
-kep0.i = np.radians(63.4)        
+kep0.i = np.radians(51.6)        
 kep0.RAAN = np.radians(45.0)     
 kep0.w = np.radians(270.0)       
 kep0.nu = np.radians(0.0)        
@@ -38,7 +38,7 @@ print(f"Период орбиты: {T/3600:.2f} часов")
 
 # Интегрируем на 50 витков (шаг 10 секунд)
 dt = 10.0
-num_orbits = 50
+num_orbits = 3
 num_steps = int((num_orbits * T) / dt)
 
 

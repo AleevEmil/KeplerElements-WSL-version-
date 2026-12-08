@@ -133,8 +133,14 @@ class OrbitViewer(QMainWindow):
         num_orbits = self.spin_orbits.value()
         dt = self.spin_dt.value()
 
-        # Вычисляем a и e из высот
-        a = self.Re + (hp + ha) / 2.0
+        h_p = 400.0e3  # 400 км
+        h_a = 2000.0e3 # 2000 км
+
+        # Радиусы от центра Земли
+        rp = self.Re + h_p
+        ra = self.Re + h_a
+
+        a = (rp + ra) / 2.0
         e = (ra - rp) / (ra + rp)
         
         # Начальное состояние
