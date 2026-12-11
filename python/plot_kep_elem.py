@@ -2,13 +2,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 import orbit_py
 
-# Задание констант и орбит
+
 mu = 3.986004418e14
 Re = 6378137.0
 
 # Высота перигея и апогея над поверхностью Земли
-h_p = 400.0e3  # 400 км
-h_a = 2000.0e3 # 2000 км
+h_p = 400.0e3  
+h_a = 2000.0e3
 
 # Радиусы от центра Земли
 rp = Re + h_p
@@ -38,7 +38,7 @@ print(f"Период орбиты: {T/3600:.2f} часов")
 
 # Интегрируем на 50 витков (шаг 10 секунд)
 dt = 10.0
-num_orbits = 3
+num_orbits = 50
 num_steps = int((num_orbits * T) / dt)
 
 
